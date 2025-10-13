@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo
+    container_name: mongodb
+    networks:
+      - mern-network
+    ports:
+      - "27017:27017"  # optionnel, pour accéder depuis l'extérieur
+
+  server:
+    build: ./server
+    container_name: server
+    networks:
+      - mern-network
+    depends_on:
+      - mongodb
+    ports:
+      - "9000:9000"
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/mernDB
+
+  client:
+    build: ./client
+    container_name: client
+    networks:
+      - mern-network
+    depends_on:
+      - server
+    ports:
+      - "3000:3000"
+
+networks:
+  mern-network:
+    driver: bridge
